@@ -1,0 +1,54 @@
+---
+// The olive branch, blossom, olive and golden drop from the label, redrawn as a light SVG.
+// `id` prefixes gradient ids so several branches can share a page.
+interface Props { id?: string; class?: string; drop?: boolean }
+const { id = 'br', class: cls = '', drop = true } = Astro.props;
+---
+<svg class={`branch ${cls}`} viewBox="0 0 240 150" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={`${id}-leaf`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5f7a3e" />
+      <stop offset="1" stop-color="#2f4a26" />
+    </linearGradient>
+    <radialGradient id={`${id}-olive`} cx=".38" cy=".32" r=".75">
+      <stop offset="0" stop-color="#c9cf6a" />
+      <stop offset=".55" stop-color="#7f8c2c" />
+      <stop offset="1" stop-color="#46521a" />
+    </radialGradient>
+    <radialGradient id={`${id}-drop`} cx=".4" cy=".35" r=".7">
+      <stop offset="0" stop-color="#fff1b8" />
+      <stop offset=".4" stop-color="#e2b93b" />
+      <stop offset="1" stop-color="#a77a17" />
+    </radialGradient>
+  </defs>
+  <!-- the gold arch of the logo -->
+  <path class="branch-arch" d="M18 118 C 40 60, 92 40, 120 44 C 150 40, 200 58, 222 118" fill="none" stroke="#c9a24b" stroke-width="1.6" stroke-linecap="round" />
+  <!-- stem -->
+  <path d="M40 92 C 80 76, 130 70, 196 40" fill="none" stroke="#4a5a2a" stroke-width="2" stroke-linecap="round" />
+  <!-- leaves: long narrow olive leaves, gold midribs -->
+  <g fill={`url(#${id}-leaf)`} stroke="#c9a24b" stroke-width=".5">
+    <path d="M62 84 C 52 66, 60 50, 78 42 C 78 60, 72 74, 62 84 Z" />
+    <path d="M84 80 C 70 92, 50 98, 34 96 C 46 84, 66 78, 84 80 Z" />
+    <path d="M110 74 C 104 54, 112 36, 132 26 C 134 46, 124 64, 110 74 Z" />
+    <path d="M150 62 C 156 44, 172 32, 192 30 C 186 48, 170 60, 150 62 Z" />
+    <path d="M168 54 C 180 60, 196 72, 204 90 C 186 86, 172 72, 168 54 Z" />
+    <path d="M128 72 C 144 80, 152 96, 152 112 C 136 102, 128 88, 128 72 Z" />
+  </g>
+  <!-- blossom -->
+  <g transform="translate(98 60)">
+    <g fill="#fbf6e8" stroke="#d8c79a" stroke-width=".5">
+      <ellipse cx="0" cy="-9" rx="4.6" ry="8.5" />
+      <ellipse cx="0" cy="-9" rx="4.6" ry="8.5" transform="rotate(72)" />
+      <ellipse cx="0" cy="-9" rx="4.6" ry="8.5" transform="rotate(144)" />
+      <ellipse cx="0" cy="-9" rx="4.6" ry="8.5" transform="rotate(216)" />
+      <ellipse cx="0" cy="-9" rx="4.6" ry="8.5" transform="rotate(288)" />
+    </g>
+    <circle r="2.8" fill="#d9a72f" />
+  </g>
+  <!-- olive -->
+  <ellipse cx="128" cy="92" rx="13" ry="16" transform="rotate(-18 128 92)" fill={`url(#${id}-olive)`} />
+  <ellipse cx="123" cy="85" rx="3.2" ry="5" transform="rotate(-18 123 85)" fill="#f4f0c0" opacity=".55" />
+  {drop && (
+    <path class="branch-drop" d="M131 108 C 131 108, 125 117, 125 121 A 6 6 0 0 0 137 121 C 137 117, 131 108, 131 108 Z" fill={`url(#${id}-drop)`} />
+  )}
+</svg>

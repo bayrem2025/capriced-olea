@@ -1,0 +1,94 @@
+---
+import Branch from './Branch.astro';
+import { useT, type Lang } from '../i18n/ui';
+import { site } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const v = site.heroVideo;
+---
+<section class="hero" id="top" data-hero>
+  <div class="hero-bg" aria-hidden="true">
+    {v ? (
+      <video class="hero-video" muted loop playsinline preload="none" poster={v.poster} data-hero-video>
+        <source src={v.webm} type="video/webm" />
+        <source src={v.mp4Mobile ?? v.mp4} type="video/mp4" media="(max-width: 760px)" />
+        <source src={v.mp4} type="video/mp4" />
+      </video>
+    ) : (
+      <canvas class="hero-canvas" data-hero-canvas></canvas>
+    )}
+    <div class="hero-veil" data-hero-veil></div>
+  </div>
+
+  <div class="hero-in">
+    <Branch id="hero" class="hero-branch" />
+    <h1 class="hero-mark" data-hero-mark>
+      <span>CAPRICE</span> <span>D’OLÉA</span>
+    </h1>
+    <p class="hero-line" data-hero-line>{t('hero.line')}</p>
+    <a class="btn hero-cta" href="#collection" data-hero-cta>{t('hero.cta')}</a>
+  </div>
+
+  <svg class="hero-drop" data-hero-drop viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0 C6 0 0 8 0 10.5 A6 6 0 0 0 12 10.5 C12 8 6 0 6 0Z" fill="#d9b33a" /></svg>
+
+  <button class="hero-toggle" type="button" aria-pressed="false" data-hero-toggle data-l-pause={t('hero.pause')} data-l-play={t('hero.play')}>
+    <span class="sr-only">{t('hero.pause')}</span>
+    <svg viewBox="0 0 20 20" aria-hidden="true" width="20" height="20"><g data-icon-pause fill="currentColor"><rect x="5" y="4" width="3" height="12" /><rect x="12" y="4" width="3" height="12" /></g><path data-icon-play d="M6 4 L16 10 L6 16 Z" fill="currentColor" hidden /></svg>
+  </button>
+</section>
+
+<style>
+  .hero {
+    --hz: 38%; /* liquid horizon, from the bottom */
+    position: relative; min-height: 100svh; display: grid; place-items: start center;
+    color: var(--ivoire); overflow: clip; isolation: isolate;
+    background:
+      radial-gradient(120% 50% at 50% calc(100% - var(--hz)), #6d5212 0%, transparent 55%),
+      linear-gradient(to top, #b98d22 0%, #7a5a12 calc(var(--hz) - 6%), #3b2c0a var(--hz), var(--olive-noir) calc(var(--hz) + .5%));
+  }
+  .hero-bg { position: absolute; inset: 0; z-index: -1; }
+  .hero-canvas, .hero-video { width: 100%; height: 100%; object-fit: cover; }
+  .hero-canvas { opacity: 0; transition: opacity .8s var(--ease-pour); }
+  .hero-canvas.is-ready { opacity: 1; }
+  .hero-veil { position: absolute; inset: 0; background: var(--olive-noir); opacity: 0; pointer-events: none; }
+  :global(html.preload) .hero-veil { opacity: 1; }
+
+  .hero-in {
+    width: min(100% - 2 * var(--gutter), 1100px);
+    padding-top: calc(var(--header-h) + clamp(1rem, 6vh, 4.5rem));
+    height: calc(100svh - var(--hz)); min-height: 30rem; padding-bottom: 1.5rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  .hero-in :global(.hero-branch) { width: clamp(150px, 22vw, 260px); margin-bottom: -.35rem; }
+  .hero-mark {
+    font-family: var(--f-display); font-weight: 400;
+    font-size: clamp(2.6rem, 6.2vw, 6rem); letter-spacing: .16em; line-height: 1;
+    margin-inline-end: -.16em; /* optical: tracking adds space after the last letter */
+    color: var(--or);
+    background: linear-gradient(100deg, var(--or) 0 44%, #fbefc4 50%, var(--or) 56% 100%) 100% 0 / 300% 100% no-repeat;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-mark span { white-space: nowrap; }
+  .hero-line { font: italic 400 clamp(var(--s1), 2.4vw, var(--s3))/1.3 var(--f-script); margin: 1.1rem 0 2.1rem; color: var(--ivoire); max-width: 40ch; }
+  .hero-cta { color: var(--ivoire); }
+
+  .hero-drop { position: absolute; width: 12px; height: 16px; left: 0; top: 0; opacity: 0; pointer-events: none; }
+  .hero-toggle {
+    position: absolute; inset-inline-end: var(--gutter); bottom: 1.25rem;
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    background: color-mix(in srgb, var(--olive-noir) 55%, transparent); border: 1px solid color-mix(in srgb, var(--or) 60%, transparent);
+    color: var(--ivoire); cursor: pointer;
+  }
+  .hero-toggle[hidden] { display: none; }
+
+  /* Preload: the name is there from the first paint (it is the LCP); only the oil waits in the
+     dark until the drop lands. */
+  :global(html.preload .hero-branch .branch-drop) { transform: scale(0); transform-origin: 131px 108px; }
+
+  @media (max-width: 760px) {
+    .hero { --hz: 30%; }
+    .hero-mark { font-size: clamp(2.7rem, 13vw, 4.2rem); letter-spacing: .12em; margin-inline-end: -.12em; line-height: 1.05; }
+    .hero-mark span { display: block; }
+  }
+</style>

@@ -1,0 +1,98 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { useT, langs, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Path of this page in the other language. */
+  altHref: string;
+  /** Paths for hreflang, by language. */
+  alternates: Record<Lang, string>;
+  ogImage?: string;
+  jsonLd?: object[];
+  onHome?: boolean;
+  /** Allow the preloader (home page only). */
+  preloader?: boolean;
+}
+const { lang, title, description, altHref, alternates, ogImage = '/og.jpg', jsonLd = [], onHome = false, preloader = false } = Astro.props;
+const t = useT(lang);
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname, site).href;
+const og = new URL(ogImage, site).href;
+---
+<!doctype html>
+<html lang={lang} dir={langs[lang].dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {Object.entries(alternates).map(([l, href]) => (
+      <link rel="alternate" hreflang={langs[l as Lang].hreflang} href={new URL(href, site).href} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={new URL(alternates.fr, site).href} />
+    <meta name="theme-color" content="#121c15" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Caprice d'Oléa" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={langs[lang].locale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+    {jsonLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+    {preloader && (
+      <script is:inline>
+        // Preloader only on a first visit, with motion allowed. Fails open: no JS, no veil.
+        try {
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('cdo-seen')) {
+            document.documentElement.classList.add('preload');
+            setTimeout(function () { document.documentElement.classList.remove('preload'); }, 4000);
+          }
+        } catch (e) {}
+      </script>
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#main">{t('skip')}</a>
+    <Header lang={lang} altHref={altHref} onHome={onHome} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} altHref={altHref} onHome={onHome} />
+
+    <div class="progress" aria-hidden="true" data-progress>
+      <span class="progress-stem"><span class="progress-oil" data-progress-oil></span></span>
+      <svg class="progress-drop" viewBox="0 0 12 16" data-progress-drop><path d="M6 0 C6 0 0 8 0 10.5 A6 6 0 0 0 12 10.5 C12 8 6 0 6 0Z" fill="#d9b33a" /></svg>
+    </div>
+    <div class="cursor-drop" aria-hidden="true" data-cursor><svg viewBox="0 0 12 16"><path d="M6 0 C6 0 0 8 0 10.5 A6 6 0 0 0 12 10.5 C12 8 6 0 6 0Z" fill="#d9b33a" /></svg></div>
+
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  main:focus { outline: none; }
+  .progress { position: fixed; z-index: 40; inset-inline-end: 14px; top: 50%; height: 34vh; transform: translateY(-50%); width: 12px; pointer-events: none; mix-blend-mode: normal; }
+  .progress-stem { position: absolute; inset-inline-start: 5.5px; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--or) 40%, transparent); }
+  .progress-oil { position: absolute; inset: 0; background: var(--huile); transform-origin: top; transform: scaleY(0); }
+  .progress-drop { position: absolute; inset-inline-start: 0; top: 0; width: 12px; height: 16px; transform: translateY(-8px); }
+  @media (max-width: 760px) { .progress { display: none; } }
+  .cursor-drop { position: fixed; left: 0; top: 0; z-index: 60; width: 10px; height: 14px; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  .cursor-drop svg { width: 100%; height: 100%; transform-origin: 50% 20%; }
+  html.has-cursor .cursor-drop { opacity: 1; }
+  @media (pointer: coarse), (prefers-reduced-motion: reduce) { .cursor-drop { display: none; } }
+</style>

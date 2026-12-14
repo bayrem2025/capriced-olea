@@ -1,0 +1,97 @@
+---
+import { useT, type Lang } from '../i18n/ui';
+import { site } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || '';
+---
+<section class="section contact on-light" id="contact" aria-labelledby="contact-h">
+  <div class="wrap contact-grid">
+    <div class="contact-aside">
+      <h2 class="h2" id="contact-h">{t('contact.title')}</h2>
+      <p class="lead">{t('contact.intro')}</p>
+      <h3 class="aside-h">{t('contact.points')}</h3>
+      <p>{t('contact.points.p')}</p>
+      {site.instagram && <p><a class="link" href={site.instagram} rel="noopener" target="_blank">{t('contact.instagram')}</a></p>}
+    </div>
+
+    <div class="label-frame contact-frame">
+      <div class="label-inner">
+        <form class="form" novalidate data-form data-endpoint={endpoint} data-err-send={t('contact.err.send')} data-err-config={t('contact.err.config')} data-sending={t('contact.sending')}>
+          <fieldset class="field types">
+            <legend>{t('contact.type')}</legend>
+            <label class="radio"><input type="radio" name="type" value="importateur-distributeur" checked /> <span>{t('contact.type.part')}</span></label>
+            <label class="radio"><input type="radio" name="type" value="epicerie-restaurant-hotel" /> <span>{t('contact.type.pro')}</span></label>
+          </fieldset>
+          <div class="field">
+            <label for="f-country">{t('contact.country')}</label>
+            <input id="f-country" name="country" type="text" autocomplete="country-name" required aria-describedby="f-country-err" data-err={t('contact.country.err')} />
+            <p class="err" id="f-country-err" aria-live="polite"></p>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="f-name">{t('contact.name')}</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err" data-err={t('contact.err.name')} />
+              <p class="err" id="f-name-err" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="f-email">{t('contact.email')}</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-err" data-err={t('contact.err.email')} />
+              <p class="err" id="f-email-err" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-msg">{t('contact.message')}</label>
+            <textarea id="f-msg" name="message" rows="5" required minlength="10" aria-describedby="f-msg-err" data-err={t('contact.err.message')}></textarea>
+            <p class="err" id="f-msg-err" aria-live="polite"></p>
+          </div>
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+          <div class="submit-row">
+            <button class="btn btn--solid" type="submit" data-submit>{t('contact.send')}</button>
+            <p class="status" role="status" aria-live="polite" data-status></p>
+          </div>
+          <p class="sent" hidden data-ok tabindex="-1">{t('contact.ok')}</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); align-items: start; }
+  .contact-aside { grid-column: 1 / span 5; }
+  .contact-aside .h2 { margin-bottom: 1.5rem; }
+  .aside-h { font-size: var(--s2); margin: 2.5rem 0 .75rem; }
+  .contact-frame { grid-column: 7 / -1; }
+  .form { display: grid; gap: 1.4rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .field { display: grid; gap: .35rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .field label, legend { font-size: .95rem; font-weight: 500; }
+  legend { padding: 0; margin-bottom: .5rem; }
+  .types { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+  .types legend { width: 100%; }
+  .radio { display: inline-flex; align-items: center; gap: .55rem; cursor: pointer; min-height: 44px; font-weight: 400 !important; }
+  .radio input { appearance: none; width: 1.1rem; height: 1.1rem; border: 1px solid var(--or-bruni); border-radius: 50%; margin: 0; display: grid; place-items: center; }
+  .radio input::after { content: ''; width: .55rem; height: .55rem; border-radius: 50% 50% 50% 0; transform: rotate(-45deg) scale(0); background: var(--huile); transition: transform var(--t-ui) var(--ease-drip); }
+  .radio input:checked::after { transform: rotate(-45deg) scale(1); }
+  input:not([type='radio']), textarea {
+    font: inherit; color: var(--olive-noir); background: transparent;
+    border: 0; border-bottom: 1px solid color-mix(in srgb, var(--olive-noir) 45%, transparent);
+    padding: .55rem 0; border-radius: 0; min-height: 44px; width: 100%;
+    transition: border-color var(--t-ui);
+  }
+  textarea { resize: vertical; border: 1px solid color-mix(in srgb, var(--olive-noir) 30%, transparent); padding: .7rem .8rem; border-radius: 2px; }
+  input:focus-visible, textarea:focus-visible { outline: 2px solid var(--bouteille); outline-offset: 2px; border-color: var(--bouteille); }
+  [aria-invalid='true'] { border-color: #9b2a1a !important; }
+  .err { color: #8f2416; font-size: var(--s-1); min-height: 1.2em; margin: 0; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  .status { margin: 0; font-size: .95rem; }
+  .status.is-error { color: #8f2416; }
+  .sent { font-family: var(--f-display); font-size: var(--s2); color: var(--bouteille); margin: 0; }
+  @media (max-width: 960px) {
+    .contact-aside, .contact-frame { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+</style>

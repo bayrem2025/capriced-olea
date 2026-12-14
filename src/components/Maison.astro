@@ -1,0 +1,50 @@
+---
+import Pic from './Pic.astro';
+import { useT, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+<section class="section maison on-light" id="maison" aria-labelledby="maison-h">
+  <div class="wrap maison-grid">
+    <div class="maison-text">
+      <h2 class="h2" id="maison-h">{t('maison.title')}</h2>
+      <p class="lead">{t('maison.p1')}</p>
+      <p>{t('maison.story')}</p>
+      <p>{t('maison.region')}</p>
+      <p>{t('maison.export')}</p>
+      <dl class="maison-facts">
+        <div><dt>{t('maison.f.founded')}</dt><dd>{t('maison.f.founded.v')}</dd></div>
+        <div><dt>{t('maison.f.origin')}</dt><dd>{t('maison.f.origin.v')}</dd></div>
+        <div><dt>{t('maison.f.made')}</dt><dd>{t('maison.f.made.v')}</dd></div>
+        <div><dt>{t('maison.f.market')}</dt><dd>{t('maison.f.market.v')}</dd></div>
+      </dl>
+    </div>
+    <figure class="maison-fig">
+      <div class="maison-frame" data-parallax>
+        <Pic slug="elixir-gingembre-curcuma-cannelle" alt={t('maison.alt')} sizes="(max-width: 860px) 92vw, 46vw" />
+      </div>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .maison { padding-bottom: clamp(4rem, 9vw, 8rem); }
+  .maison-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); align-items: center; }
+  .maison-text { grid-column: 1 / span 5; }
+  .maison-text .h2 { margin-bottom: 2rem; }
+  .maison-text .lead { margin-bottom: 1.6rem; }
+  .maison-facts {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 2rem;
+    margin: 2rem 0 0; padding-top: 1.4rem; border-top: 1px solid color-mix(in srgb, var(--or) 60%, transparent);
+  }
+  .maison-facts dt { font-size: var(--s-1); color: color-mix(in srgb, var(--olive-noir) 72%, transparent); }
+  .maison-facts dd { margin: .1rem 0 0; font-family: var(--f-display); font-size: var(--s1); color: var(--bouteille); }
+  .maison-fig { grid-column: 7 / -1; margin: 0; margin-inline-end: calc(-1 * var(--gutter)); }
+  .maison-frame { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 999px 999px 0 0; /* the arch of the logo */ }
+  .maison-frame :global(picture), .maison-frame :global(img) { width: 100%; height: 118%; object-fit: cover; }
+  @media (max-width: 860px) {
+    .maison-text, .maison-fig { grid-column: 1 / -1; }
+    .maison-fig { margin-inline: 0; order: -1; max-width: 520px; width: 100%; justify-self: center; }
+  }
+</style>

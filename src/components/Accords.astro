@@ -1,0 +1,56 @@
+---
+import { bySlug } from '../data/products';
+import { useT, productPath, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+// [product slug, index of the pairing in products.ts]
+const menu: [string, number][] = [
+  ['vinaigrette-grenade-balsamique', 0],
+  ['elixir-thym-pignon', 0],
+  ['vinaigrette-orange-basilic', 0],
+  ['elixir-citron', 1],
+  ['elixir-gingembre-curcuma-cannelle', 0],
+  ['vinaigrette-moutarde-miel', 0],
+  ['elixir-tomates-piment-fort', 0],
+  ['jus-waaw-premium-luxe', 0],
+];
+const rows = menu.map(([slug, i]) => {
+  const p = bySlug(slug)!;
+  const kind = p.range === 'elixirs' ? (lang === 'fr' ? 'Élixir' : 'Elixir') : p.range === 'vinaigrettes' ? (lang === 'fr' ? 'Vinaigrette' : 'Dressing') : '';
+  return { href: productPath(lang, slug), name: `${kind} ${p.name[lang]}`.trim(), dish: p.pairings[i][lang] };
+});
+---
+<section class="section accords dark" id="accords" aria-labelledby="accords-h">
+  <div class="wrap carte">
+    <h2 class="h2" id="accords-h">{t('accords.title')}</h2>
+    <p class="carte-intro">{t('accords.intro')}</p>
+    <ul class="menu">
+      {rows.map((r) => (
+        <li>
+          <a href={r.href} class="menu-name">{r.name}</a>
+          <span class="menu-dots" aria-hidden="true"></span>
+          <span class="menu-dish">{r.dish}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .carte { max-width: 980px; }
+  .accords .h2 { color: var(--or); text-align: center; }
+  .carte-intro { text-align: center; margin: 1rem auto clamp(2.5rem, 6vw, 4rem); color: color-mix(in srgb, var(--ivoire) 80%, transparent); font: italic 400 var(--s1)/1.4 var(--f-script); }
+  .menu { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.35rem; }
+  .menu li { display: flex; align-items: baseline; gap: .75rem; }
+  .menu-name { font-family: var(--f-display); font-size: var(--s1); text-decoration: none; flex: 0 1 auto; }
+  .menu-name:hover { color: var(--or); }
+  .menu-dots { flex: 1 1 2rem; min-width: 2rem; border-bottom: 1px dotted color-mix(in srgb, var(--or) 70%, transparent); transform: translateY(-.3em); }
+  .menu-dish { flex: 0 1 auto; text-align: end; color: color-mix(in srgb, var(--ivoire) 88%, transparent); max-width: 34ch; }
+  @media (max-width: 640px) {
+    .menu li { flex-wrap: wrap; gap: .15rem; }
+    .menu-dots { display: none; }
+    .menu-dish { text-align: start; flex-basis: 100%; }
+    .menu li { padding-bottom: 1.1rem; border-bottom: 1px solid color-mix(in srgb, var(--or) 30%, transparent); }
+  }
+</style>

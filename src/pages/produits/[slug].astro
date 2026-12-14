@@ -1,0 +1,6 @@
+---
+import ProductPage from '../../components/ProductPage.astro';
+import { products } from '../../data/products';
+export const getStaticPaths = () => products.map((p) => ({ params: { slug: p.slug } }));
+---
+<ProductPage lang="fr" slug={Astro.params.slug!} />

@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import Pic from './Pic.astro';
+import { products, bySlug, ranges } from '../data/products';
+import manifest from '../data/images.json';
+import { useT, home, productPath, otherLang, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = useT(lang);
+const p = bySlug(slug)!;
+const range = ranges.find((r) => r.id === p.range)!;
+const m = (manifest as any)[p.image];
+const cut = !!m?.cutout && !p.focus;
+const full = `${p.line[lang]} ${p.name[lang]}`;
+const title = `${p.name[lang]} · ${range[lang]} · Caprice d'Oléa`;
+const desc = `${full}${p.format ? `, ${p.format}` : ''}. ${p.profile[lang]}`;
+const s = Astro.site!;
+const imgW = m.widths.at(-1);
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: `${p.name[lang]} (${range[lang]})`,
+  description: p.profile[lang],
+  image: new URL(`/img/photo/${p.image}-${imgW}.jpg`, s).href,
+  brand: { '@type': 'Brand', name: "Caprice d'Oléa" },
+  category: range[lang],
+  url: new URL(productPath(lang, slug), s).href,
+  ...(p.format ? { size: p.format } : {}),
+  countryOfOrigin: { '@type': 'Country', name: lang === 'fr' ? 'Tunisie' : 'Tunisia' },
+};
+const siblings = products.filter((x) => x.range === p.range && x.slug !== p.slug).slice(0, 5);
+---
+<Base lang={lang} title={title} description={desc} altHref={productPath(otherLang(lang), slug)} alternates={{ fr: productPath('fr', slug), en: productPath('en', slug) }} jsonLd={[ld]}>
+  <article class="pp" style={`--tint:${p.color}`}>
+    <div class="pp-visual dark">
+      <div class={`pp-obj ${cut ? 'is-cut' : 'is-photo'}`} style={`view-transition-name: p-${p.slug}`} data-pp-photo>
+        <Pic slug={p.image} kind={cut ? 'cutout' : 'photo'} focus={p.focus} alt={full} sizes="(max-width: 900px) 80vw, 40vw" loading="eager" fetchpriority="high" />
+      </div>
+      <div class="pp-3d" data-viewer data-slug={p.slug} hidden aria-hidden="true"></div>
+      <div class="pp-tools">
+        <button class="btn" type="button" data-viewer-toggle data-l-on={t('product.rotate')} data-l-off={t('product.photo')} hidden>{t('product.rotate')}</button>
+        <p class="pp-hint" data-viewer-hint hidden>{t('product.drag')}</p>
+      </div>
+    </div>
+
+    <div class="pp-info">
+      <a class="pp-back link" href={`${home(lang)}#gamme`}>{t('product.back')}</a>
+      <div class="label-frame">
+        <div class="label-inner pp-fiche">
+          <p class="pp-line">{p.line[lang]}</p>
+          <h1 class="pp-name">{p.name[lang]}</h1>
+          <dl class="pp-facts">
+            <div><dt>{t('product.range')}</dt><dd>{range[lang]}</dd></div>
+            {p.format && <div><dt>{t('product.format')}</dt><dd>{p.format}</dd></div>}
+            <div><dt>{t('product.origin')}</dt><dd>{t('product.origin.v')}</dd></div>
+            <div><dt>{t('product.made')}</dt><dd>{t('product.made.v')}</dd></div>
+          </dl>
+          <h2 class="pp-h">{t('product.profile')}</h2>
+          <p>{p.profile[lang]}</p>
+          {p.labelNotes && (
+            <>
+              <h2 class="pp-h">{t('product.label')}</h2>
+              <ul class="pp-pairings">{p.labelNotes.map((x) => <li>{x[lang]}</li>)}</ul>
+            </>
+          )}
+          <h2 class="pp-h">{t('product.ingredients')}</h2>
+          <p>{p.ingredients.map((i) => i[lang]).join(', ')}.</p>
+          <p class="pp-note">{t('product.ingredients.note')}</p>
+          <h2 class="pp-h">{t('product.pairings')}</h2>
+          <ul class="pp-pairings">{p.pairings.map((x) => <li>{x[lang]}</li>)}</ul>
+          <p class="pp-note">{t('product.pairings.note')}</p>
+          <a class="btn btn--solid pp-cta" href={`${home(lang)}#contact`}>{t('product.contact')}</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {siblings.length > 0 && (
+    <section class="pp-more wrap" aria-labelledby="more-h">
+      <h2 id="more-h" class="pp-more-h">{t('product.others')}</h2>
+      <ul class="pp-more-list">
+        {siblings.map((x) => {
+          const mx = (manifest as any)[x.image];
+          const cx = !!mx?.cutout && !x.focus;
+          return (
+            <li>
+              <a href={productPath(lang, x.slug)}>
+                <span class="pp-more-obj" style={`view-transition-name: p-${x.slug}`}><Pic slug={x.image} kind={cx ? 'cutout' : 'photo'} focus={x.focus} alt="" sizes="160px" /></span>
+                <span>{x.name[lang]}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+</Base>
+
+<style>
+  .pp { display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; }
+  .pp-visual {
+    position: sticky; top: 0; height: 100svh; display: grid; place-items: center; overflow: hidden;
+    background: radial-gradient(60% 50% at 50% 60%, color-mix(in srgb, var(--tint) 55%, var(--olive-noir)), color-mix(in srgb, var(--tint) 25%, var(--olive-noir)));
+    padding: calc(var(--header-h) + 2rem) 2rem 6rem;
+  }
+  .pp-obj { position: absolute; inset: calc(var(--header-h) + 2rem) 2rem 6rem; display: flex; }
+  .pp-obj :global(picture) { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .pp-obj :global(img) { max-height: 100%; width: auto; height: auto; max-width: min(100%, var(--nw)); object-fit: contain; }
+  .pp-obj.is-cut :global(img) { filter: drop-shadow(0 34px 30px rgba(0, 0, 0, .45)); }
+  .pp-obj.is-photo :global(img) { border-radius: 999px 999px 4px 4px; }
+  .pp-3d { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; }
+  .pp-3d:active { cursor: grabbing; }
+  .pp-3d[hidden] { display: none; }
+  .pp-tools { position: absolute; bottom: 1.5rem; inset-inline: 0; display: flex; flex-direction: column; align-items: center; gap: .5rem; color: var(--ivoire); }
+  .pp-tools [hidden] { display: none; }
+  .pp-hint { margin: 0; font-size: var(--s-1); opacity: .8; }
+  .pp-info { padding: calc(var(--header-h) + 2.5rem) var(--gutter) 4rem; display: flex; flex-direction: column; gap: 1.5rem; justify-content: center; }
+  .pp-back { align-self: flex-start; color: var(--or-bruni); }
+  .pp-fiche { text-align: center; }
+  .pp-fiche p, .pp-fiche ul { margin-inline: auto; }
+  .pp-line { color: var(--or-bruni); margin-bottom: .5rem; }
+  .pp-name { font-size: clamp(var(--s4), 4.4vw, var(--s6)); color: var(--bouteille); margin-bottom: 1.5rem; }
+  .pp-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem 2.5rem; margin: 0 0 1.75rem; padding-block: 1rem; border-block: 1px solid color-mix(in srgb, var(--or) 60%, transparent); }
+  .pp-facts dt { font-size: var(--s-1); color: color-mix(in srgb, var(--olive-noir) 72%, transparent); }
+  .pp-facts dd { margin: 0; font-family: var(--f-display); }
+  .pp-h { font-size: var(--s1); margin: 1.6rem 0 .5rem; color: var(--bouteille); }
+  .pp-pairings { list-style: none; padding: 0; margin-block: 0 .5rem; display: grid; gap: .3rem; }
+  .pp-note { font-size: var(--s-1); color: color-mix(in srgb, var(--olive-noir) 72%, transparent); }
+  .pp-cta { margin-top: 1.25rem; }
+  .pp-more { padding-block: clamp(4rem, 8vw, 6rem); }
+  .pp-more-h { font-size: var(--s3); margin-bottom: 2rem; }
+  .pp-more-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 1.5rem; }
+  .pp-more-list a { display: grid; gap: .6rem; justify-items: center; text-align: center; text-decoration: none; font-family: var(--f-display); }
+  .pp-more-obj { height: 170px; display: flex; align-items: end; border-bottom: 1px solid var(--or); width: 100%; justify-content: center; padding-bottom: 2px; }
+  .pp-more-obj :global(picture) { height: 100%; display: flex; align-items: end; }
+  .pp-more-obj :global(img) { max-height: 100%; width: auto; }
+  @media (max-width: 900px) {
+    .pp { grid-template-columns: 1fr; }
+    .pp-visual { position: relative; height: 78svh; }
+    .pp-info { padding-top: 2rem; }
+  }
+</style>

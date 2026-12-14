@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from './Hero.astro';
+import Maison from './Maison.astro';
+import Collection from './Collection.astro';
+import Shelf from './Shelf.astro';
+import Waaw from './Waaw.astro';
+import SavoirFaire from './SavoirFaire.astro';
+import Accords from './Accords.astro';
+import Contact from './Contact.astro';
+import { useT, home, otherLang, type Lang } from '../i18n/ui';
+import { site } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const s = Astro.site!;
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: "Caprice d'Oléa",
+  url: new URL(home(lang), s).href,
+  logo: new URL('/favicon.svg', s).href,
+  foundingDate: '2026-09',
+  foundingLocation: { '@type': 'Place', name: 'Sahel, Tunisie', address: { '@type': 'PostalAddress', addressCountry: 'TN' } },
+  ...(site.instagram ? { sameAs: [site.instagram] } : {}),
+};
+---
+<Base lang={lang} title={t('meta.title')} description={t('meta.desc')} altHref={home(otherLang(lang))} alternates={{ fr: '/', en: '/en/' }} jsonLd={[org]} onHome preloader>
+  <Hero lang={lang} />
+  <Maison lang={lang} />
+  <Collection lang={lang} />
+  <Shelf lang={lang} />
+  <Waaw lang={lang} />
+  <SavoirFaire lang={lang} />
+  <Accords lang={lang} />
+  <Contact lang={lang} />
+</Base>

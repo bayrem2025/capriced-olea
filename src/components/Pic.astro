@@ -1,0 +1,40 @@
+---
+// <picture> with AVIF/WebP/JPEG (or PNG for cutouts) from the build manifest (scripts/images.mjs).
+import manifest from '../data/images.json';
+
+interface Props {
+  slug: string;
+  alt: string;
+  kind?: 'photo' | 'cutout';
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  class?: string;
+  style?: string;
+  /** Show one region of a multi-product photo (fractions of the width). */
+  focus?: { x: number; w: number };
+}
+const AVIF = true;
+const { slug, alt, kind = 'photo', sizes = '100vw', loading = 'lazy', fetchpriority = 'auto', class: cls, style, focus } = Astro.props;
+const m = (manifest as Record<string, any>)[slug];
+if (!m) throw new Error(`No image in manifest: ${slug}`);
+const useCut = kind === 'cutout' && m.cutout;
+const src = useCut ? m.cutout : m;
+const dir = useCut ? 'cutout' : 'photo';
+const fb = useCut ? 'png' : 'jpg';
+const set = (ext: string) => src.widths.map((w: number) => `/img/${dir}/${slug}-${w}.${ext} ${w}w`).join(', ');
+const largest = src.widths[src.widths.length - 1];
+const fallback = src.widths.find((w: number) => w >= 960) ?? largest;
+let w = src.w, h = src.h;
+let imgStyle = `--nw:${src.w}px;` + (style ?? '');
+if (focus) {
+  // Crop to a vertical slice: the box gets the slice's aspect ratio, the image covers it.
+  w = Math.round(src.w * focus.w);
+  imgStyle += `;object-fit:cover;object-position:${((focus.x / (1 - focus.w)) * 100).toFixed(1)}% 50%;aspect-ratio:${w}/${h}`;
+}
+---
+<picture class={cls} data-kind={useCut ? 'cutout' : 'photo'}>
+  {AVIF && <source type="image/avif" srcset={set("avif")} sizes={sizes} />}
+  <source type="image/webp" srcset={set('webp')} sizes={sizes} />
+  <img src={`/img/${dir}/${slug}-${fallback}.${fb}`} srcset={set(fb)} sizes={sizes} width={w} height={h} alt={alt} loading={loading} decoding="async" fetchpriority={fetchpriority} style={imgStyle || undefined} />
+</picture>

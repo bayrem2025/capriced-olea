@@ -1,0 +1,48 @@
+---
+import { useT, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const steps = [
+  ['I', t('savoir.s1'), t('savoir.s1p')],
+  ['II', t('savoir.s2'), t('savoir.s2p')],
+  ['III', t('savoir.s3'), t('savoir.s3p')],
+];
+---
+<section class="section savoir on-light" id="savoir-faire" aria-labelledby="savoir-h" data-savoir>
+  <div class="wrap">
+    <h2 class="h2" id="savoir-h">{t('savoir.title')}</h2>
+    <p class="lead savoir-intro">{t('savoir.intro')}</p>
+    <div class="steps-wrap">
+    <span class="steps-line" aria-hidden="true"><span data-steps-fill></span></span>
+    <ol class="steps">
+      {steps.map(([n, title, body]) => (
+        <li class="step">
+          <span class="step-n" aria-hidden="true">{n}</span>
+          <h3 class="step-title">{title}</h3>
+          <p>{body}</p>
+        </li>
+      ))}
+    </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .savoir-intro { margin: 1.5rem 0 clamp(3rem, 7vw, 5rem); }
+  .steps-wrap { position: relative; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); position: relative; }
+  .steps-line { position: absolute; top: 1.3rem; inset-inline: 0; height: 1px; background: color-mix(in srgb, var(--or) 40%, transparent); }
+  .steps-line span { position: absolute; inset: 0; background: var(--huile); transform-origin: left; transform: scaleX(1); }
+  .step { position: relative; padding-top: 4.25rem; }
+  .step-n { position: absolute; top: 0; inset-inline-start: 0; font-family: var(--f-display); font-size: var(--s4); line-height: 1; color: var(--or-bruni); background: var(--ivoire); padding-inline-end: .75rem; }
+  .step-title { font-size: var(--s2); margin-bottom: .9rem; }
+  .step-confirm { font-size: var(--s-1); color: var(--or-bruni); margin-top: .5rem; }
+  @media (max-width: 760px) {
+    .steps { grid-template-columns: 1fr; gap: 2.5rem; }
+    .steps-line { top: 0; bottom: 0; inset-inline: auto; inset-inline-start: 1.05rem; width: 1px; height: auto; }
+    .steps-line span { transform-origin: top; }
+    .step { padding-top: 0; padding-inline-start: 4rem; }
+    .step-n { font-size: var(--s3); padding: 0 0 .5rem; inset-inline-start: 0; width: 2.2rem; text-align: center; }
+  }
+</style>

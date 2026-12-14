@@ -1,0 +1,189 @@
+---
+import Pic from './Pic.astro';
+import Ingredient from './Ingredient.astro';
+import { products, ranges } from '../data/products';
+import manifest from '../data/images.json';
+import { useT, productPath, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const list = ranges.flatMap((r) => products.filter((p) => p.range === r.id));
+// Three depth layers around the product: position (% of the visual box), size, depth.
+const spots = [
+  { x: -6, y: 6, s: 30, d: 0.6, r: -18 },
+  { x: 78, y: 26, s: 22, d: 1.1, r: 24 },
+  { x: 6, y: 70, s: 17, d: 1.6, r: 8 },
+];
+const firstOf = Object.fromEntries(ranges.map((r) => [r.id, list.findIndex((p) => p.range === r.id)]));
+---
+<section class="collection dark" id="collection" aria-labelledby="collection-h" data-collection>
+  <div class="wrap col-head">
+    <h2 class="h2" id="collection-h">{t('collection.title')}</h2>
+    <p class="lead">{t('collection.intro')}</p>
+  </div>
+
+  <div class="story" data-story style={`--n:${list.length}`}>
+    <div class="stage" data-stage>
+      <div class="stage-bg" data-stage-bg style={`--tint:${list[0].color}`}></div>
+
+      <nav class="chapters" aria-label={t('collection.title')}>
+        {ranges.map((r, i) => (
+          <a href={`#slide-${list[firstOf[r.id]].slug}`} data-chapter={r.id} data-first={firstOf[r.id]} aria-current={i === 0 ? 'true' : undefined}>{r[lang]}</a>
+        ))}
+      </nav>
+
+      <ol class="slides" data-slides aria-label={t('collection.swipe')} tabindex="0">
+        {list.map((p, i) => {
+          const m = (manifest as any)[p.image];
+          const g = p.group;
+          const gm = g && (manifest as any)[g.image];
+          const hasCut = !g && !!m?.cutout && !p.focus;
+          const mode = g ? 'is-group' : hasCut ? 'is-cut' : 'is-photo';
+          const alt = `${p.line[lang]} ${p.name[lang]}`;
+          const groupAlt = lang === 'fr' ? `${alt}, dans la gamme des vinaigrettes` : `${alt}, in the dressings line-up`;
+          return (
+            <li class="slide" id={`slide-${p.slug}`} data-slide={i} data-slug={p.slug} data-range={p.range} data-tint={p.color} style={`--tint:${p.color}`} aria-roledescription="slide" aria-label={`${i + 1} ${t('collection.of')} ${list.length}`}>
+              <div class="slide-text">
+                <p class="slide-line">{p.line[lang]}</p>
+                <h3 class="slide-name">{p.name[lang]}</h3>
+                {p.format && <p class="slide-format">{p.format}</p>}
+                <p class="slide-profile">{p.profile[lang]}</p>
+                <a class="btn slide-cta" href={productPath(lang, p.slug)}>{t('collection.see')}<span class="sr-only">: {p.name[lang]}</span></a>
+              </div>
+              <div class="slide-visual" data-visual>
+                {spots.map((s, k) => (
+                  <Ingredient kind={p.float[k % p.float.length]} class="float" style={`--x:${s.x}%;--y:${s.y}%;--s:${s.s}%;--d:${s.d};--r:${s.r}deg`} />
+                ))}
+                <div class={`slide-obj ${mode}`} data-obj>
+                  <span class="obj-floor" aria-hidden="true"></span>
+                  <div class="obj-turn" data-turn>
+                    <div class="obj-bob">
+                      {g ? (
+                        <div class="group-frame" style={`--gx:${(g.x / gm.w) * 100}%;--gy:${(g.y / gm.h) * 100}%;--gw:${(g.w / gm.w) * 100}%;--gh:${(g.h / gm.h) * 100}%;--ar:${gm.w}/${gm.h};--nw:${gm.w}px`}>
+                          <Pic slug={g.image} kind="photo" alt={groupAlt} sizes="(max-width: 900px) 80vw, 50vw" />
+                          <span class="group-spot" aria-hidden="true"></span>
+                        </div>
+                      ) : (
+                        <Pic slug={p.image} kind={hasCut ? 'cutout' : 'photo'} focus={p.focus} alt={alt} sizes="(max-width: 900px) 60vw, 28vw" />
+                      )}
+                      {hasCut && (
+                        <div class="obj-glint" aria-hidden="true">
+                          <Pic slug={p.image} kind="cutout" alt="" sizes="(max-width: 900px) 60vw, 28vw" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      <p class="counter" aria-hidden="true"><span data-counter>1</span> / {list.length}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .collection { padding-top: clamp(5rem, 10vw, 8rem); }
+  .col-head { display: flex; align-items: baseline; justify-content: space-between; gap: 2rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .col-head .lead { margin: 0; color: color-mix(in srgb, var(--ivoire) 80%, transparent); }
+  .col-head .h2 { color: var(--or); }
+
+  .stage { position: relative; }
+  .stage-bg { display: none; }
+  .chapters { display: flex; gap: 1.5rem; padding-inline: var(--gutter); margin-bottom: 1rem; overflow-x: auto; }
+  .chapters a { text-decoration: none; white-space: nowrap; padding-block: .5rem; color: color-mix(in srgb, var(--ivoire) 70%, transparent); position: relative; }
+  .chapters a[aria-current] { color: var(--ivoire); }
+  .chapters a::after { content: ''; position: absolute; inset-inline: 0; bottom: .25rem; height: 1px; background: var(--or); transform: scaleX(0); transform-origin: left; transition: transform var(--t-reveal) var(--ease-pour); }
+  .chapters a[aria-current]::after { transform: scaleX(1); }
+
+  /* ——— Default (mobile, reduced motion, no JS): native horizontal scroll-snap ——— */
+  .slides {
+    list-style: none; margin: 0; padding: 0 var(--gutter) 2rem;
+    display: grid; grid-auto-flow: column; grid-auto-columns: min(86vw, 420px); gap: 1rem;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+    overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--or) transparent;
+  }
+  .slide {
+    scroll-snap-align: start; position: relative; overflow: hidden;
+    background: color-mix(in srgb, var(--tint) 45%, var(--olive-noir));
+    border-radius: 200px 200px 6px 6px; /* the arch, again */
+    display: flex; flex-direction: column-reverse; padding: 2rem 1.5rem 1.75rem;
+    min-height: 560px;
+  }
+  .slide-visual { position: relative; height: 300px; margin-bottom: 1rem; }
+  /* The original photo, untouched. Wrappers only move it: data-obj (enter/leave),
+     obj-turn (scroll + pointer swing), obj-bob (idle float). */
+  .slide-obj, .obj-turn, .obj-bob, .obj-glint { position: absolute; inset: 0; display: flex; }
+  .obj-turn { will-change: transform; }
+  .slide-obj :global(picture) { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .slide-obj.is-cut :global(img) { max-height: 100%; width: auto; filter: drop-shadow(0 24px 22px rgba(0, 0, 0, .35)); }
+  .slide-obj.is-photo :global(img) { max-height: 100%; width: auto; border-radius: 999px 999px 4px 4px; }
+
+  /* Light passing over the glass: a brightened copy of the same cutout, shown only through a
+     moving diagonal band, so it never leaves the product's outline. */
+  .obj-glint { display: none; pointer-events: none; }
+  .slide-obj.is-cut .obj-glint :global(img) { filter: brightness(1.9) saturate(.3); }
+  .obj-glint {
+    mix-blend-mode: screen; opacity: .45;
+    -webkit-mask-image: linear-gradient(100deg, transparent 42%, #000 49%, #000 51%, transparent 58%);
+    mask-image: linear-gradient(100deg, transparent 42%, #000 49%, #000 51%, transparent 58%);
+    -webkit-mask-size: 300% 100%; mask-size: 300% 100%;
+    -webkit-mask-position: calc(50% - var(--ry, 0) * 6%) 0; mask-position: calc(50% - var(--ry, 0) * 6%) 0;
+  }
+
+  /* Bottles photographed only in the line-up: the whole photo, this one lit, the others dimmed. */
+  .slide-obj.is-group { align-items: center; justify-content: center; }
+  .obj-bob:has(.group-frame) { align-items: center; justify-content: center; }
+  .group-frame {
+    position: relative; overflow: hidden; width: min(100%, var(--nw)); aspect-ratio: var(--ar);
+    border-radius: 8px; box-shadow: 0 24px 40px rgba(0, 0, 0, .35);
+  }
+  .group-frame :global(picture), .group-frame :global(img) { display: block; width: 100%; height: 100%; }
+  .group-spot {
+    position: absolute; left: var(--gx); top: var(--gy); width: var(--gw); height: var(--gh);
+    border-radius: 40% 40% 6px 6px / 14% 14% 6px 6px;
+    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--bouteille-profonde, #10291b) 62%, transparent), 0 0 0 1px var(--or);
+  }
+
+  .obj-floor { display: none; }
+  .slide-visual :global(.float) { position: absolute; left: var(--x); top: var(--y); width: var(--s); transform: rotate(var(--r)); filter: drop-shadow(0 10px 10px rgba(0,0,0,.25)); }
+  .slide-visual :global(.float:nth-child(3)) { filter: blur(1px) drop-shadow(0 10px 10px rgba(0,0,0,.25)); }
+  .slide-line { font-size: var(--s-1); color: var(--ivoire); margin-bottom: .4rem; }
+  .slide-name { font-size: clamp(var(--s3), 4.6vw, var(--s6)); margin-bottom: .5rem; color: var(--ivoire); }
+  .slide-format { font-family: var(--f-display); color: var(--ivoire); margin-bottom: .9rem; }
+  .slide-profile { max-width: 34ch; margin-bottom: 1.5rem; }
+  .slide-cta { align-self: flex-start; }
+  .three-slot { display: none; }
+  .counter { display: none; }
+
+  /* ——— Pinned story (desktop, motion allowed; class set by JS) ——— */
+  :global(.is-pinned) .story { height: auto; }
+  :global(.is-pinned) .stage { height: 100svh; overflow: hidden; }
+  :global(.is-pinned) .stage-bg { display: block; position: absolute; inset: 0; background: color-mix(in srgb, var(--tint) 45%, var(--olive-noir)); transition: background-color 1.2s var(--ease-pour); }
+  :global(.is-pinned) .chapters { position: absolute; z-index: 3; top: calc(var(--header-h) + 1.5rem); inset-inline-start: var(--gutter); flex-direction: column; gap: .35rem; padding: 0; }
+  :global(.is-pinned) .slides { display: block; overflow: visible; padding: 0; height: 100%; position: relative; z-index: 2; pointer-events: none; }
+  :global(.is-pinned) .slide {
+    position: absolute; inset: 0; background: none; border-radius: 0; min-height: 0;
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center;
+    padding: calc(var(--header-h) + 6rem) var(--gutter) 4rem; visibility: hidden;
+  }
+  :global(.is-pinned) .slide.is-active { visibility: visible; pointer-events: auto; }
+  :global(.is-pinned) .slide-text { grid-column: 1; grid-row: 1; padding-inline-start: 0; max-width: 34rem; }
+  :global(.is-pinned) .slide-visual { grid-column: 2; grid-row: 1; height: min(72svh, 720px); margin: 0; }
+  /* Products stand on a floor: bottom-aligned, a contact shadow, a slow idle float. */
+  :global(.is-pinned) .slide-obj.is-cut :global(picture) { align-items: flex-end; padding-bottom: 6%; }
+  :global(.is-pinned) .slide-obj.is-cut .obj-glint { display: flex; }
+  :global(.is-pinned) .slide-obj.is-cut .obj-floor {
+    display: block; position: absolute; left: 50%; bottom: 3.5%; width: 44%; height: 7%;
+    translate: calc(-50% - var(--ry, 0) * 1.2px) 0;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, .5), rgba(0, 0, 0, .18) 55%, transparent);
+    animation: floor 6s ease-in-out infinite;
+  }
+  :global(.is-pinned) .slide-obj.is-cut .obj-bob { animation: bob 6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-1.4%); } }
+  @keyframes floor { 50% { scale: .88; opacity: .75; } }
+  :global(.is-pinned) .counter { display: block; position: absolute; z-index: 3; bottom: 2rem; inset-inline-start: var(--gutter); font-family: var(--f-display); color: var(--or); margin: 0; }
+</style>

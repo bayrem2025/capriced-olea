@@ -1,0 +1,306 @@
+{
+  "brand-logo-elixir": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      480,
+      960,
+      1536
+    ],
+    "cropped": false
+  },
+  "elixir-citron": {
+    "w": 719,
+    "h": 479,
+    "widths": [
+      480,
+      719
+    ],
+    "cropped": true,
+    "cutout": {
+      "w": 296,
+      "h": 388,
+      "widths": [
+        296
+      ]
+    }
+  },
+  "elixir-gingembre-citron-miel": {
+    "w": 1600,
+    "h": 1600,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "cropped": false,
+    "cutout": {
+      "w": 851,
+      "h": 1257,
+      "widths": [
+        480,
+        851
+      ]
+    }
+  },
+  "elixir-gingembre-curcuma-cannelle": {
+    "w": 1280,
+    "h": 1920,
+    "widths": [
+      480,
+      960,
+      1280
+    ],
+    "cropped": false,
+    "cutout": {
+      "w": 818,
+      "h": 1408,
+      "widths": [
+        480,
+        818
+      ]
+    }
+  },
+  "elixir-harissa-fort": {
+    "w": 1600,
+    "h": 1600,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "cropped": false,
+    "cutout": {
+      "w": 864,
+      "h": 1172,
+      "widths": [
+        480,
+        864
+      ]
+    }
+  },
+  "elixir-noisette": {
+    "w": 1600,
+    "h": 1600,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "cropped": false,
+    "cutout": {
+      "w": 761,
+      "h": 1117,
+      "widths": [
+        480,
+        761
+      ]
+    }
+  },
+  "elixir-noisettes-sesame": {
+    "w": 1600,
+    "h": 1600,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "cropped": false,
+    "cutout": {
+      "w": 891,
+      "h": 1152,
+      "widths": [
+        480,
+        891
+      ]
+    }
+  },
+  "elixir-thym-pignon-variant-thon": {
+    "w": 1600,
+    "h": 1600,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "cropped": false,
+    "cutout": {
+      "w": 775,
+      "h": 1088,
+      "widths": [
+        480,
+        775
+      ]
+    }
+  },
+  "elixir-thym-pignon": {
+    "w": 1600,
+    "h": 1600,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "cropped": false,
+    "cutout": {
+      "w": 779,
+      "h": 1096,
+      "widths": [
+        480,
+        779
+      ]
+    }
+  },
+  "elixir-tomates-piment-fort": {
+    "w": 1600,
+    "h": 1600,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "cropped": false,
+    "cutout": {
+      "w": 760,
+      "h": 1102,
+      "widths": [
+        480,
+        760
+      ]
+    }
+  },
+  "jus-orange-pistache": {
+    "w": 720,
+    "h": 1224,
+    "widths": [
+      480,
+      720
+    ],
+    "cropped": true,
+    "cutout": {
+      "w": 390,
+      "h": 1068,
+      "widths": [
+        390
+      ]
+    }
+  },
+  "jus-waaw-premium-luxe": {
+    "w": 720,
+    "h": 1284,
+    "widths": [
+      480,
+      720
+    ],
+    "cropped": true,
+    "cutout": {
+      "w": 476,
+      "h": 1106,
+      "widths": [
+        476
+      ]
+    }
+  },
+  "vinaigrette-grenade-balsamique": {
+    "w": 720,
+    "h": 870,
+    "widths": [
+      480,
+      720
+    ],
+    "cropped": true,
+    "cutout": {
+      "w": 245,
+      "h": 836,
+      "widths": [
+        245
+      ]
+    }
+  },
+  "vinaigrette-orange-basilic": {
+    "w": 555,
+    "h": 1233,
+    "widths": [
+      480,
+      555
+    ],
+    "cropped": false,
+    "cutout": {
+      "w": 278,
+      "h": 1160,
+      "widths": [
+        278
+      ]
+    }
+  },
+  "vinaigrette-piquante-piment": {
+    "w": 720,
+    "h": 976,
+    "widths": [
+      480,
+      720
+    ],
+    "cropped": true,
+    "cutout": {
+      "w": 219,
+      "h": 907,
+      "widths": [
+        219
+      ]
+    }
+  },
+  "vinaigrettes-gamme": {
+    "w": 720,
+    "h": 480,
+    "widths": [
+      480,
+      720
+    ],
+    "cropped": true
+  },
+  "vinaigrette-hibiscus": {
+    "w": 108,
+    "h": 345,
+    "widths": [
+      108
+    ],
+    "cropped": false,
+    "cutout": {
+      "w": 86,
+      "h": 312,
+      "widths": [
+        86
+      ]
+    }
+  },
+  "vinaigrette-citron-miel": {
+    "w": 108,
+    "h": 345,
+    "widths": [
+      108
+    ],
+    "cropped": false,
+    "cutout": {
+      "w": 89,
+      "h": 297,
+      "widths": [
+        89
+      ]
+    }
+  },
+  "vinaigrette-moutarde-miel": {
+    "w": 110,
+    "h": 345,
+    "widths": [
+      110
+    ],
+    "cropped": false,
+    "cutout": {
+      "w": 100,
+      "h": 334,
+      "widths": [
+        100
+      ]
+    }
+  }
+}

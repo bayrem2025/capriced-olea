@@ -1,0 +1,132 @@
+---
+// Small painted ingredient sprites for the collection story. viewBox 0 0 100 100.
+import type { Ingredient } from '../data/products';
+interface Props { kind: Ingredient; class?: string; style?: string }
+const { kind, class: cls, style } = Astro.props;
+const citrus = (outer: string, pith: string, flesh: string) => ({ outer, pith, flesh });
+const c = kind === 'orange' ? citrus('#e07b1f', '#fbe6c2', '#f39a32') : citrus('#e8c531', '#fbf3c9', '#f3dc5c');
+const seg = Array.from({ length: 9 }, (_, i) => (i * 360) / 9);
+---
+<svg class={cls} style={style} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  {(kind === 'lemon' || kind === 'orange') && (
+    <g>
+      <circle cx="50" cy="50" r="44" fill={c.outer} />
+      <circle cx="50" cy="50" r="39" fill={c.pith} />
+      <circle cx="50" cy="50" r="35" fill={c.flesh} />
+      {seg.map((a) => <path d="M50 50 L50 16" stroke={c.pith} stroke-width="2.4" transform={`rotate(${a} 50 50)`} />)}
+      <circle cx="50" cy="50" r="4" fill={c.pith} />
+      <ellipse cx="36" cy="32" rx="9" ry="4" fill="#fff" opacity=".25" transform="rotate(-35 36 32)" />
+    </g>
+  )}
+  {kind === 'olive' && (
+    <g>
+      <path d="M50 10 C 54 18, 54 22, 52 28" stroke="#4a5a2a" stroke-width="2.5" fill="none" />
+      <ellipse cx="50" cy="58" rx="25" ry="32" fill="#7f8c2c" />
+      <ellipse cx="44" cy="50" rx="17" ry="24" fill="#99a640" opacity=".6" />
+      <ellipse cx="40" cy="42" rx="5" ry="9" fill="#f2efc0" opacity=".5" transform="rotate(-15 40 42)" />
+    </g>
+  )}
+  {(kind === 'basil' || kind === 'thyme') && kind === 'basil' && (
+    <g>
+      <path d="M50 92 C 18 70, 14 34, 46 8 C 82 30, 82 70, 50 92 Z" fill="#3f7d2d" />
+      <path d="M50 92 C 48 60, 48 36, 46 8" stroke="#9cc46a" stroke-width="1.8" fill="none" />
+      <path d="M49 70 L30 56 M49 52 L32 40 M49 72 L66 58 M48 52 L64 38" stroke="#6ea24a" stroke-width="1.2" />
+    </g>
+  )}
+  {kind === 'thyme' && (
+    <g>
+      <path d="M20 90 C 40 60, 56 40, 82 12" stroke="#6b5a32" stroke-width="2" fill="none" />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <g transform={`translate(${24 + i * 8.5} ${84 - i * 10.5})`}>
+          <ellipse cx="-5" cy="-2" rx="5" ry="2.6" fill="#6f8a4a" transform="rotate(-30)" />
+          <ellipse cx="5" cy="2" rx="5" ry="2.6" fill="#7f9a55" transform="rotate(-30)" />
+        </g>
+      ))}
+    </g>
+  )}
+  {kind === 'pomegranate' && (
+    <g>
+      {[[40, 42], [60, 40], [50, 60], [32, 62], [66, 60]].map(([x, y]) => (
+        <g>
+          <path d={`M${x} ${y - 11} L${x + 9} ${y - 3} L${x + 6} ${y + 9} L${x - 6} ${y + 9} L${x - 9} ${y - 3} Z`} fill="#9e1330" stroke="#6a0a1e" stroke-width="1" stroke-linejoin="round" />
+          <ellipse cx={x - 2} cy={y - 3} rx="2.5" ry="4" fill="#fff" opacity=".45" />
+        </g>
+      ))}
+    </g>
+  )}
+  {kind === 'chili' && (
+    <g>
+      <path d="M22 26 C 30 20, 40 22, 44 28 C 58 50, 74 70, 88 86 C 70 82, 44 64, 30 44 C 26 38, 22 32, 22 26 Z" fill="#c4261b" />
+      <path d="M30 34 C 40 50, 56 66, 76 80" stroke="#f26a4f" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round" />
+      <path d="M22 26 C 18 18, 20 12, 28 10 M22 26 C 28 22, 36 22, 42 27" stroke="#3f6b22" stroke-width="5" fill="none" stroke-linecap="round" />
+    </g>
+  )}
+  {kind === 'cinnamon' && (
+    <g transform="rotate(-28 50 50)">
+      <rect x="14" y="38" width="72" height="22" rx="4" fill="#8b4a26" />
+      <path d="M18 42 H82 M18 54 H82" stroke="#6a3418" stroke-width="1.5" />
+      <path d="M86 49 m-11 0 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0" fill="#a35a2e" />
+      <path d="M86 49 m-6 0 a6 6 0 1 1 6 6 a3 3 0 1 1 3 -3" stroke="#5e2d13" stroke-width="1.6" fill="none" />
+    </g>
+  )}
+  {kind === 'pistachio' && (
+    <g>
+      <path d="M24 56 C 20 30, 50 14, 76 30 C 86 44, 78 74, 50 80 C 34 82, 26 70, 24 56 Z" fill="#d9c9a3" />
+      <path d="M34 54 C 34 38, 52 28, 68 38 C 72 52, 62 66, 48 68 C 40 68, 34 62, 34 54 Z" fill="#8aa23a" />
+      <path d="M44 44 C 52 40, 60 42, 64 48" stroke="#b86a8a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6" />
+    </g>
+  )}
+  {kind === 'hazelnut' && (
+    <g>
+      <circle cx="50" cy="58" r="30" fill="#9b5b2c" />
+      <path d="M22 50 C 26 28, 74 28, 78 50 C 66 42, 34 42, 22 50 Z" fill="#c79a5e" />
+      <ellipse cx="40" cy="62" rx="7" ry="11" fill="#fff" opacity=".14" transform="rotate(20 40 62)" />
+      <path d="M50 30 L50 22" stroke="#6b3a17" stroke-width="3" stroke-linecap="round" />
+    </g>
+  )}
+  {(kind === 'sesame' || kind === 'pine' || kind === 'sorghum') && (
+    <g fill={kind === 'sesame' ? '#f1e4c2' : kind === 'pine' ? '#efdfb4' : '#c9a66a'} stroke="#b8a06a" stroke-width=".8">
+      {[[30, 40, -30], [56, 30, 20], [70, 58, 70], [40, 66, -60], [52, 50, 10]].map(([x, y, r]) => (
+        <ellipse cx={x} cy={y} rx={kind === 'pine' ? 6 : 4.5} ry={kind === 'pine' ? 13 : 8} transform={`rotate(${r} ${x} ${y})`} />
+      ))}
+    </g>
+  )}
+  {kind === 'ginger' && (
+    <g>
+      <path d="M14 60 C 14 44, 30 40, 40 46 C 42 30, 58 26, 64 38 C 74 30, 90 38, 86 52 C 84 64, 70 66, 62 62 C 56 74, 36 76, 30 68 C 22 72, 14 68, 14 60 Z" fill="#d9b27a" />
+      <path d="M30 52 C 34 56, 34 62, 30 66 M52 42 C 56 48, 56 54, 52 58 M70 44 C 72 50, 72 54, 68 58" stroke="#b88c55" stroke-width="2" fill="none" />
+    </g>
+  )}
+  {kind === 'tomato' && (
+    <g>
+      <circle cx="50" cy="56" r="34" fill="#cf3222" />
+      <ellipse cx="38" cy="44" rx="9" ry="6" fill="#fff" opacity=".3" transform="rotate(-30 38 44)" />
+      <path d="M50 24 L56 34 L68 30 L60 38 L66 46 L52 40 L44 48 L46 38 L34 34 L46 32 Z" fill="#3f7d2d" />
+    </g>
+  )}
+  {kind === 'hibiscus' && (
+    <g>
+      <path d="M50 14 C 66 24, 64 40, 54 48 C 70 42, 86 52, 82 66 C 70 72, 58 64, 52 56 C 56 72, 46 88, 32 84 C 28 70, 40 60, 48 54 C 32 62, 14 54, 16 40 C 28 32, 42 40, 48 48 C 40 36, 40 20, 50 14 Z" fill="#8e1d3f" />
+      <circle cx="50" cy="51" r="5" fill="#d9b33a" />
+    </g>
+  )}
+  {kind === 'mustard' && (
+    <g>
+      {[[30, 40], [44, 32], [58, 40], [70, 52], [52, 54], [36, 58], [48, 70], [64, 66], [26, 52]].map(([x, y]) => (
+        <g><circle cx={x} cy={y} r="6" fill="#c99a2e" /><circle cx={x - 2} cy={y - 2} r="2" fill="#f3dc8a" opacity=".7" /></g>
+      ))}
+    </g>
+  )}
+  {kind === 'honey' && (
+    <g>
+      <path d="M50 8 C 50 8, 22 48, 22 64 A 28 28 0 0 0 78 64 C 78 48, 50 8, 50 8 Z" fill="#e3a628" />
+      <ellipse cx="40" cy="60" rx="6" ry="12" fill="#fff3c4" opacity=".55" transform="rotate(20 40 60)" />
+    </g>
+  )}
+  {kind === 'turmeric' && (
+    <g>
+      <path d="M10 80 C 24 52, 40 44, 50 44 C 60 44, 76 52, 90 80 Z" fill="#e0a019" />
+      <path d="M26 74 C 36 60, 44 56, 50 56" stroke="#f4c94a" stroke-width="3" fill="none" opacity=".6" />
+    </g>
+  )}
+</svg>

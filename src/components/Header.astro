@@ -1,0 +1,68 @@
+---
+import { useT, home, otherLang, langs, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; altHref: string; onHome?: boolean }
+const { lang, altHref, onHome = false } = Astro.props;
+const t = useT(lang);
+const base = onHome ? '' : home(lang);
+const links = [
+  ['#collection', t('nav.collection')],
+  ['#maison', t('nav.maison')],
+  ['#savoir-faire', t('nav.savoir')],
+  ['#accords', t('nav.accords')],
+  ['#contact', t('nav.contact')],
+];
+const other = otherLang(lang);
+---
+<header class="site-header" data-header data-solid={onHome ? undefined : ''}>
+  <div class="hd wrap">
+    <a class="hd-mark" href={home(lang)} aria-label="Caprice d'Oléa">CAPRICE D’OLÉA</a>
+    <nav class="hd-nav" aria-label="Navigation">
+      <ul>
+        {links.map(([h, l]) => <li><a href={base + h}>{l}</a></li>)}
+      </ul>
+    </nav>
+    <div class="hd-lang">
+      <span aria-current="true" class="is-current">{langs[lang].label}</span>
+      <a href={altHref} hreflang={other} lang={other} aria-label={t('nav.lang')}>{langs[other].label}</a>
+    </div>
+    <button class="hd-menu" type="button" aria-expanded="false" aria-controls="menu-panel" data-menu-btn>
+      <span data-open>{t('nav.menu')}</span><span data-close hidden>{t('nav.close')}</span>
+    </button>
+  </div>
+  <div class="menu-panel" id="menu-panel" hidden data-menu>
+    <ul>
+      {links.map(([h, l]) => <li><a href={base + h}>{l}</a></li>)}
+    </ul>
+    <a class="menu-lang" href={altHref} hreflang={other} lang={other}>{langs[other].name}</a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed; inset-inline: 0; top: 0; z-index: 50;
+    color: var(--ivoire);
+    transition: background-color .5s var(--ease-pour), box-shadow .5s var(--ease-pour);
+  }
+  /* no backdrop-filter: it would make the fixed menu panel relative to the header */
+  .site-header[data-solid] { background: var(--bouteille); }
+  .hd { height: var(--header-h); display: flex; align-items: center; gap: 2rem; }
+  .hd-mark { font-family: var(--f-display); letter-spacing: .18em; font-size: 1.02rem; color: var(--or-pale); text-decoration: none; white-space: nowrap; margin-inline-end: auto; }
+  .hd-nav ul { display: flex; gap: clamp(1rem, 2.2vw, 2.1rem); list-style: none; margin: 0; padding: 0; }
+  .hd-nav a, .hd-lang a { text-decoration: none; font-size: .95rem; position: relative; padding-block: .5rem; }
+  .hd-nav a::after { content: ''; position: absolute; inset-inline: 0; bottom: .2rem; height: 1px; background: var(--or); transform: scaleX(0); transform-origin: right; transition: transform var(--t-ui) var(--ease-pour); }
+  .hd-nav a:hover::after, .hd-nav a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+  .hd-lang { display: flex; gap: .65rem; font-size: .9rem; align-items: center; }
+  .hd-lang .is-current { color: var(--or); }
+  .hd-lang a { opacity: .8; }
+  .hd-lang a:hover { opacity: 1; }
+  .hd-menu { display: none; background: none; border: 1px solid color-mix(in srgb, var(--or) 70%, transparent); border-radius: 999px; padding: .55rem 1.1rem; min-height: 44px; cursor: pointer; }
+  .menu-panel { position: fixed; inset: var(--header-h) 0 0; background: var(--bouteille); padding: 2rem var(--gutter); display: flex; flex-direction: column; gap: 2rem; }
+  .menu-panel[hidden] { display: none; }
+  .menu-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+  .menu-panel ul a { font-family: var(--f-display); font-size: var(--s4); text-decoration: none; display: block; padding-block: .25rem; }
+  .menu-lang { color: var(--or); }
+  @media (max-width: 960px) {
+    .hd-nav, .hd-lang { display: none; }
+    .hd-menu { display: inline-flex; align-items: center; }
+  }
+</style>
